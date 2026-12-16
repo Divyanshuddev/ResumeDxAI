@@ -1,0 +1,86 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 20% 98%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 24 95% 53%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 214 32% 91%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 210 25% 94%;
+    --muted-foreground: 215 16% 44%;
+    --accent: 24 95% 95%;
+    --accent-foreground: 24 95% 42%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 22% 87%;
+    --input: 214 22% 87%;
+    --ring: 24 95% 53%;
+    --radius: 0.625rem;
+  }
+
+  .dark {
+    --background: 220 18% 5%;
+    --foreground: 210 20% 96%;
+    --card: 220 16% 8%;
+    --card-foreground: 210 20% 96%;
+    --popover: 220 16% 8%;
+    --popover-foreground: 210 20% 96%;
+    --primary: 24 95% 53%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 14% 13%;
+    --secondary-foreground: 210 20% 96%;
+    --muted: 220 14% 12%;
+    --muted-foreground: 215 14% 62%;
+    --accent: 24 95% 53%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 14% 16%;
+    --input: 220 14% 16%;
+    --ring: 24 95% 53%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased selection:bg-orange-500/25 selection:text-orange-500;
+  }
+}
+
+/* Reference UI Grid & Ambient Orange Corner Accent */
+.bg-tech-grid {
+  background-size: 32px 32px;
+  background-image:
+    linear-gradient(to right, hsl(var(--border) / 0.35) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--border) / 0.35) 1px, transparent 1px);
+}
+
+.orange-glow-border {
+  box-shadow:
+    0 0 0 1px rgba(249, 115, 22, 0.35),
+    0 0 28px -8px rgba(249, 115, 22, 0.35);
+}
+
+/* Custom slim scrollbars for independent workspace panes */
+.slim-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.slim-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.slim-scroll::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 9999px;
+}

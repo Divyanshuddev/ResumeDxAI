@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#0B0E14" />
+  <rect x="3" y="3" width="58" height="58" rx="12" stroke="#F97316" stroke-opacity="0.55" stroke-width="2" />
+  <!-- Document sheet -->
+  <path
+    d="M20 15C20 13.3431 21.3431 12 23 12H36L45 21V48C45 49.6569 43.6569 51 42 51H23C21.3431 51 20 49.6569 20 48V15Z"
+    fill="#FFFFFF"
+  />
+  <!-- Folded corner -->
+  <path d="M36 12L45 21H38C36.8954 21 36 20.1046 36 19V12Z" fill="#F97316" />
+  <!-- Resume lines -->
+  <rect x="25" y="25" width="12" height="3.2" rx="1.6" fill="#F97316" />
+  <rect x="25" y="32" width="15" height="2.8" rx="1.4" fill="#0F172A" />
+  <rect x="25" y="38.5" width="14" height="2.8" rx="1.4" fill="#64748B" />
+  <rect x="25" y="44.5" width="10" height="2.8" rx="1.4" fill="#CBD5E1" />
+  <!-- Top-right AI sparkle -->
+  <path
+    d="M50 7L51.9 11.6L56.5 13.5L51.9 15.4L50 20L48.1 15.4L43.5 13.5L48.1 11.6L50 7Z"
+    fill="#FF6B00"
+  />
+</svg>
