@@ -126,7 +126,11 @@ def _run_deterministic_assistant(
             )
         )
 
-    name_match = re.search(r"(?:my name is|change name to|set name to)\s+([A-Za-z][A-Za-z .'-]{1,60})", msg, re.IGNORECASE)
+    name_match = re.search(
+        r"(?:my name is|change name to|set name to)\s+([A-Za-z][A-Za-z .'-]{1,60}?)(?=\s+(?:and|with|to)\b|[.,;]|$)",
+        msg,
+        re.IGNORECASE,
+    )
     if name_match:
         name_val = name_match.group(1).strip(" .,")
         operations.append(
@@ -274,9 +278,18 @@ def _run_deterministic_assistant(
         )
 
     # 6. Add explicit skills provided by user
-    add_skill_match = re.search(r"add\s+skills?\s*:?\s*(.+)", msg, re.IGNORECASE)
+    add_skill_match = re.search(
+        r"(?:add\s+skills?\s*:?\s*(.+)|add\s+([A-Za-z0-9.+#/, -]+?)\s+to\s+skills)",
+        msg,
+        re.IGNORECASE,
+    )
     if add_skill_match:
-        raw_skills = [s.strip(" .") for s in re.split(r"[,;/]", add_skill_match.group(1)) if s.strip()]
+        skill_fragment = add_skill_match.group(1) or add_skill_match.group(2) or ""
+        raw_skills = [
+            s.strip(" .")
+            for s in re.split(r"[,;/]|\band\b", skill_fragment)
+            if s.strip() and s.strip().lower() not in {"to", "skills", "skill"}
+        ]
         if raw_skills:
             operations.append(
                 StructuredAIOperation(
@@ -390,8 +403,8 @@ def _run_deterministic_assistant(
 
 
 def _extract_json_object(raw: str) -> dict[str, Any]:
-    """Parse JSON from model output, handling optional markdown code fences."""
-    cleaned = raw.strip()
+    """Parse JSON from model output, stripping <think> reasoning blocks and markdown fences."""
+    cleaned = re.sub(r"<think>.*?</think>", "", raw, flags=re.DOTALL | re.IGNORECASE).strip()
     if cleaned.startswith("```"):
         cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned, flags=re.IGNORECASE)
         cleaned = re.sub(r"\s*```$", "", cleaned).strip()

@@ -44,13 +44,16 @@ export function ResumePreviewPanel() {
     const updatePages = () => {
       const height = el.scrollHeight || A4_HEIGHT_PX;
       const pages = Math.max(1, Math.ceil((height - 8) / A4_HEIGHT_PX));
-      setPageInfo(Math.min(activePage, pages), pages);
+      const nextActive = Math.min(activePage, pages);
+      if (nextActive !== activePage || pages !== totalPages) {
+        setPageInfo(nextActive, pages);
+      }
     };
     updatePages();
     const observer = new ResizeObserver(updatePages);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [resume?.data, activePage, setPageInfo]);
+  }, [resume?.data, activePage, totalPages, setPageInfo]);
 
   const jumpToPage = (pageNum: number) => {
     const clamped = Math.max(1, Math.min(totalPages, pageNum));

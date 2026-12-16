@@ -34,6 +34,10 @@ async def lifespan(_: FastAPI):
         "Starting ResumeDxAI backend",
         extra={"extra_data": {"environment": settings.environment, "ai_provider": settings.ai_provider}},
     )
+    if settings.environment == "production" and settings.storage_provider == "memory_dev":
+        logger.warning(
+            "STORAGE_PROVIDER is memory_dev in production; uploaded files will not persist across restarts until s3 or r2 is configured."
+        )
     try:
         async with get_session_factory()() as db:
             await seed_templates(db)

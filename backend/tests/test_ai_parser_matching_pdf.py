@@ -8,10 +8,10 @@ import pytest
 from docx import Document as DocxDocument
 from httpx import AsyncClient
 
-from app.core.config import get_settings
+from app.core.config import Settings, get_settings
 from app.schemas import ResumeData, StructuredAIOperation
 from app.services.ai_operations import apply_validated_operations
-from app.services.ai_service import generate_resume_ai_response
+from app.services.ai_service import _extract_json_object, generate_resume_ai_response
 from tests.conftest import register_and_login
 
 
@@ -287,3 +287,30 @@ async def test_openrouter_provider_handles_fenced_json_and_400_fallback(monkeypa
         assert "response_format" not in calls[1]["json"]
     finally:
         get_settings.cache_clear()
+
+
+@pytest.mark.asyncio
+async def test_deterministic_boundaries_think_strip_and_prod_settings():
+    parsed = _extract_json_object(
+        '<think>reasoning trace</think>\n{"assistant_message":"ok","operations":[]}'
+    )
+    assert parsed["assistant_message"] == "ok"
+
+    res = await generate_resume_ai_response(
+        user_message="My name is Priya Nair and change to a two-column layout and add Python, FastAPI to skills.",
+        resume_data=ResumeData(),
+    )
+    ops = {op.operation: op.changes for op in res.operations}
+    assert ops["update_personal_info"]["fullName"] == "Priya Nair"
+    assert ops["update_layout"]["columns"] == 2
+    assert ops["add_skills"]["skills"] == ["Python", "FastAPI"]
+
+    prod = Settings(
+        environment="production",
+        secret_key="a-very-strong-production-secret-key-over-32-chars",
+        frontend_url="https://resumedxai.vercel.app",
+        database_url="postgresql://user:pass@ep-demo-pooler.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require",
+        storage_provider="memory_dev",
+    )
+    assert "channel_binding" not in prod.database_url
+    assert "sslmode=require" in prod.sync_database_url

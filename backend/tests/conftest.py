@@ -10,8 +10,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 # Configure test settings BEFORE importing app modules
 os.environ["ENVIRONMENT"] = "test"
 os.environ["DATABASE_URL"] = "postgresql+asyncpg://postgres@/resumedxai_test?host=/tmp&port=55433"
+os.environ["DATABASE_URL_UNPOOLED"] = ""
 os.environ["SECRET_KEY"] = "test-secret-key-at-least-32-characters-long"
 os.environ["AI_PROVIDER"] = "deterministic"
+os.environ["AI_API_KEY"] = ""
 os.environ["PAYMENT_PROVIDER"] = "mock_dev"
 os.environ["RAZORPAY_KEY_SECRET"] = "test-razorpay-key-secret"
 os.environ["RAZORPAY_WEBHOOK_SECRET"] = "test-razorpay-webhook-secret"

@@ -45,17 +45,20 @@ class S3CompatibleStorage:
         if settings.storage_endpoint_url:
             client_kwargs["endpoint_url"] = settings.storage_endpoint_url
         self._bucket = settings.storage_bucket
+        self._is_s3 = settings.storage_provider == "s3"
         self._client = boto3.client("s3", **client_kwargs)
 
     async def put_bytes(self, key: str, data: bytes, content_type: str) -> str:
         def _upload() -> None:
-            self._client.put_object(
-                Bucket=self._bucket,
-                Key=key,
-                Body=data,
-                ContentType=content_type,
-                ACL="private",
-            )
+            kwargs: dict = {
+                "Bucket": self._bucket,
+                "Key": key,
+                "Body": data,
+                "ContentType": content_type,
+            }
+            if self._is_s3:
+                kwargs["ACL"] = "private"
+            self._client.put_object(**kwargs)
 
         try:
             await asyncio.to_thread(_upload)

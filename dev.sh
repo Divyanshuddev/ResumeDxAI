@@ -32,27 +32,33 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-# 1. Initialize PostgreSQL data directory if missing (e.g. after reboot)
-if [[ ! -f "$PG_DATA/PG_VERSION" ]]; then
-  echo "Initializing PostgreSQL 16 data directory at $PG_DATA..."
-  mkdir -p "$PG_DATA"
-  "$PG_BIN/initdb" -D "$PG_DATA" -U postgres -A trust >/dev/null
-  echo "port = $PG_PORT" >> "$PG_DATA/postgresql.conf"
-  echo "unix_socket_directories = '/tmp'" >> "$PG_DATA/postgresql.conf"
+# 1. Start local PostgreSQL only when Neon / remote DATABASE_URL is not configured
+USE_REMOTE_DB=false
+if [[ -f "$ROOT_DIR/.env.local" ]] && grep -qE '^DATABASE_URL=.*neon\.tech' "$ROOT_DIR/.env.local"; then
+  USE_REMOTE_DB=true
+  echo "Detected Neon DATABASE_URL in .env.local — skipping local PostgreSQL startup."
 fi
 
-# Clean stale lock files only if postgres is not running on socket or TCP
-if ! pg_isready -h /tmp -p "$PG_PORT" >/dev/null 2>&1 && ! pg_isready -h 127.0.0.1 -p "$PG_PORT" >/dev/null 2>&1; then
-  rm -f "$PG_DATA/postmaster.pid" "/tmp/.s.PGSQL.$PG_PORT" "/tmp/.s.PGSQL.$PG_PORT.lock"
-  echo "Starting PostgreSQL 16 on port $PG_PORT..."
-  "$PG_BIN/pg_ctl" -D "$PG_DATA" -l "$PG_LOG" start
-fi
+if [[ "$USE_REMOTE_DB" == "false" ]]; then
+  if [[ ! -f "$PG_DATA/PG_VERSION" ]]; then
+    echo "Initializing PostgreSQL 16 data directory at $PG_DATA..."
+    mkdir -p "$PG_DATA"
+    "$PG_BIN/initdb" -D "$PG_DATA" -U postgres -A trust >/dev/null
+    echo "port = $PG_PORT" >> "$PG_DATA/postgresql.conf"
+    echo "unix_socket_directories = '/tmp'" >> "$PG_DATA/postgresql.conf"
+  fi
 
-# Ensure databases exist
-psql -h /tmp -p "$PG_PORT" -U postgres -tc "SELECT 1 FROM pg_database WHERE datname='resumedxai'" | grep -q 1 || \
-  psql -h /tmp -p "$PG_PORT" -U postgres -c "CREATE DATABASE resumedxai;"
-psql -h /tmp -p "$PG_PORT" -U postgres -tc "SELECT 1 FROM pg_database WHERE datname='resumedxai_test'" | grep -q 1 || \
-  psql -h /tmp -p "$PG_PORT" -U postgres -c "CREATE DATABASE resumedxai_test;"
+  if ! pg_isready -h /tmp -p "$PG_PORT" >/dev/null 2>&1 && ! pg_isready -h 127.0.0.1 -p "$PG_PORT" >/dev/null 2>&1; then
+    rm -f "$PG_DATA/postmaster.pid" "/tmp/.s.PGSQL.$PG_PORT" "/tmp/.s.PGSQL.$PG_PORT.lock"
+    echo "Starting PostgreSQL 16 on port $PG_PORT..."
+    "$PG_BIN/pg_ctl" -D "$PG_DATA" -l "$PG_LOG" start
+  fi
+
+  psql -h /tmp -p "$PG_PORT" -U postgres -tc "SELECT 1 FROM pg_database WHERE datname='resumedxai'" | grep -q 1 || \
+    psql -h /tmp -p "$PG_PORT" -U postgres -c "CREATE DATABASE resumedxai;"
+  psql -h /tmp -p "$PG_PORT" -U postgres -tc "SELECT 1 FROM pg_database WHERE datname='resumedxai_test'" | grep -q 1 || \
+    psql -h /tmp -p "$PG_PORT" -U postgres -c "CREATE DATABASE resumedxai_test;"
+fi
 
 # 2. Run Alembic migrations
 echo "Running Alembic migrations..."

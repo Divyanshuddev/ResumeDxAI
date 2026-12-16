@@ -33,7 +33,13 @@ def get_engine() -> AsyncEngine:
         if "sqlite" not in settings.database_url:
             engine_kwargs["pool_size"] = settings.db_pool_size
             engine_kwargs["max_overflow"] = settings.db_max_overflow
-            engine_kwargs["pool_recycle"] = 1800
+            engine_kwargs["pool_recycle"] = 300
+            if "neon.tech" in settings.database_url:
+                # Neon PgBouncer transaction pooling requires disabling asyncpg statement cache + TLS
+                engine_kwargs["connect_args"] = {
+                    "ssl": "require",
+                    "statement_cache_size": 0,
+                }
         _engine = create_async_engine(settings.database_url, **engine_kwargs)
     return _engine
 

@@ -74,6 +74,10 @@ export function WorkspaceHeader({ onOpenHistory, onSubscriptionRequired }: Props
     } catch (err) {
       if (err instanceof ApiError && err.status === 402) {
         onSubscriptionRequired(err.message);
+      } else {
+        onSubscriptionRequired(
+          err instanceof Error ? `PDF export failed: ${err.message}` : "PDF export failed."
+        );
       }
     } finally {
       setExporting(false);
