@@ -86,6 +86,11 @@ async def unhandled_exception_handler(_: Request, exc: Exception) -> JSONRespons
     )
 
 
+@app.get("/", tags=["Health"])
+async def root_status() -> dict[str, str]:
+    return {"status": "ok", "service": "resumedxai-api", "docs": "/docs", "health": "/health"}
+
+
 @app.get("/health", tags=["Health"])
 async def health_check() -> dict[str, str]:
     return {"status": "ok", "service": "resumedxai-api"}

@@ -16,9 +16,13 @@ import type {
   UserPublic,
 } from "@/types/resume";
 
-const API_BASE = (
+const RAW_API_BASE = (
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v1"
 ).replace(/\/+$/, "");
+
+const API_BASE = RAW_API_BASE.endsWith("/api/v1")
+  ? RAW_API_BASE
+  : `${RAW_API_BASE}/api/v1`;
 
 const TOKEN_STORAGE_KEY = "resumedxai_access_token";
 
